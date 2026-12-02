@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belajar Analisis Sorting: Bubble, Selection, Insertion</title>
+<meta name="theme-color" content="#3756d6">
+<meta name="description" content="Belajar menghitung eksekusi tiap baris dan T(n) Bubble, Selection, dan Insertion Sort.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Analisis Sorting">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Belajar Analisis Algoritma Sorting</h1>
+    <div class="sub">Bubble · Selection · Insertion Sort: hitung eksekusi tiap baris dan T(n) worst case</div>
+  </div>
+  <div class="mode-box">
+    <span>Aturan hitung:</span>
+    <select id="mode">
+      <option value="dosen">Mode Dosen (seperti di papan)</option>
+      <option value="lengkap">Mode Lengkap (termasuk header for)</option>
+    </select>
+  </div>
+</header>
+<nav>
+  <button data-tab="materi" class="active">📘 Materi</button>
+  <button data-tab="analisis">🔍 Analisis<span class="long"> Kode</span></button>
+  <button data-tab="simulasi">▶️ Simulasi</button>
+  <button data-tab="latihan">📝 Latihan<span class="long"> UTS</span></button>
+</nav>
+<main>
+
+<!-- ===================== MATERI ===================== -->
+<section class="tab active materi" id="tab-materi">
+  <div class="card">
+    <h2>1. Apa yang dihitung?</h2>
+    <p><b>T(n)</b> adalah jumlah total eksekusi (operasi) sebuah program untuk data berukuran <b>n</b>.
+      Pada materi ini yang dihitung adalah <b>worst case</b>, yaitu susunan data yang membuat program bekerja paling banyak
+      (misalnya data urut terbalik <code>9 6 4 3 2</code> untuk pengurutan menaik).</p>
+    <p>Cara kerjanya: setiap baris kode diberi "harga" (berapa operasi), lalu dihitung berapa kali baris itu dijalankan.
+      Hasil semua baris dijumlahkan menjadi T(n).</p>
+    <table>
+      <tr><th>Jenis baris</th><th>Mode Dosen</th><th>Mode Lengkap</th></tr>
+      <tr><td>Assignment, mis. <code>t = A[j];</code> <code>j = j - 1;</code></td><td>1x tiap dijalankan</td><td>1x tiap dijalankan</td></tr>
+      <tr><td>Swap 3 baris (<code>t=A[j]; A[j]=A[i]; A[i]=t;</code>)</td><td>3 baris × 1x = 3x</td><td>3x</td></tr>
+      <tr><td><code>if (A[j] &gt; A[i])</code></td><td>1x per perbandingan</td><td>1x per perbandingan</td></tr>
+      <tr><td><code>while ((j&gt;=0) &amp;&amp; (A[j]&gt;k))</code></td><td>2 perbandingan = 2x, dihitung saat badan loop dijalankan</td><td>dihitung setiap pengecekan, termasuk cek terakhir yang gagal</td></tr>
+      <tr><td>Header <code>for (i=0; i&lt;n; i++)</code></td><td>tidak dihitung</td><td>inisialisasi 1x + setiap cek kondisi + setiap <code>i++</code></td></tr>
+    </table>
+    <p class="muted">Pilih aturan di pojok kanan atas. Mode Dosen mengikuti cara di papan: <i>k = A[i] → 1x, j = i−1 → 1x (2x), while → 2x, geser → 2x, A[j+1] = k → 1x</i>.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Rumus deret yang wajib hafal</h2>
+    <table>
+      <tr><th>Deret</th><th>Hasil</th></tr>
+      <tr><td><code>1 + 2 + 3 + ... + n</code></td><td class="formula">n(n + 1)/2</td></tr>
+      <tr><td><code>1 + 2 + 3 + ... + (n − 1)</code> = <code>(n−1) + (n−2) + ... + 1</code></td><td class="formula">n(n − 1)/2</td></tr>
+      <tr><td><code>c + c + ... + c</code> (k suku)</td><td class="formula">k · c</td></tr>
+      <tr><td><code>2 + 4 + 6 + ... + 2(n − 1)</code></td><td class="formula">2 · n(n − 1)/2 = n(n − 1)</td></tr>
+      <tr><td>Deret aritmetika umum</td><td class="formula">banyak suku × (suku pertama + suku terakhir) / 2</td></tr>
+    </table>
+    <p>Contoh: <code>4 + 3 + 2 + 1</code> = 4 × (4 + 1)/2 = 10. Dengan n = 5 ini sama dengan <code>(n−1) + (n−2) + ... + 1 = n(n−1)/2 = 5·4/2 = 10</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Langkah menjawab soal UTS</h2>
+    <ol>
+      <li><b>Kenali algoritmanya</b> dari ciri-cirinya (tabel di bawah).</li>
+      <li><b>Hitung berapa kali loop luar berjalan</b>, mis. <code>for (i=1; i&lt;n; i++)</code> berjalan n − 1 kali.</li>
+      <li><b>Untuk setiap nilai i, hitung berapa kali loop dalam berjalan</b> pada worst case. Tulis sebagai deret, mis. <code>1 + 2 + ... + (n−1)</code>.</li>
+      <li><b>Kalikan dengan "harga" baris</b> (1x, 2x, 3x) dan tulis eksekusi tiap baris.</li>
+      <li><b>Jumlahkan deret</b> memakai rumus di atas.</li>
+      <li><b>Jumlahkan semua baris</b> menjadi T(n), sederhanakan, lalu tentukan O(n²).</li>
+      <li><b>Substitusi n</b> (mis. data 9 6 4 3 2 berarti n = 5) untuk mendapat nilai T.</li>
+    </ol>
+    <table>
+      <tr><th>Algoritma</th><th>Ciri khas di kode</th></tr>
+      <tr><td>Bubble Sort</td><td>Ada <b>swap di dalam loop dalam</b>, di bawah <code>if</code>. Klasiknya membandingkan elemen bersebelahan <code>A[j]</code> dan <code>A[j+1]</code>; varian di papan membandingkan <code>A[i]</code> dengan <code>A[j]</code> (j &gt; i).</td></tr>
+      <tr><td>Selection Sort</td><td>Ada <b>variabel indeks min</b>: <code>min = i</code> sebelum loop dalam, <code>if (...) min = j</code> di loop dalam, lalu <b>swap 1x setelah loop dalam</b>.</td></tr>
+      <tr><td>Insertion Sort</td><td>Ada <b>key</b> <code>k = A[i]</code>, loop dalam <b>mundur</b> (<code>while (j&gt;=0 &amp;&amp; A[j]&gt;k)</code>) yang <b>menggeser</b> <code>A[j+1] = A[j]</code>, lalu <code>A[j+1] = k</code>.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>4. Bubble Sort</h2>
+    <p>Setiap elemen posisi i dibandingkan dengan elemen sesudahnya. Jika urutannya salah, keduanya ditukar.</p>
+    <pre>for (i = 0; i &lt; n - 1; i++)
+{   for (j = i + 1; j &lt; n; j++)
+    {   if (A[j] &gt; A[i])        // 1x
+        {   t = A[j];           // 1x
+            A[j] = A[i];        // 1x   } swap = 3x
+            A[i] = t;           // 1x
+        }
+    }
+}</pre>
+    <p>Loop dalam berjalan <code>(n−1) + (n−2) + ... + 1 = n(n−1)/2</code> kali (lihat grid segitiga: baris i berisi n−1−i kotak).
+      Pada worst case setiap <code>if</code> bernilai benar, sehingga swap juga dijalankan n(n−1)/2 kali.</p>
+    <p class="formula">T(n) = n(n−1)/2 + 3·n(n−1)/2 = 4·n(n−1)/2 = 2n² − 2n &nbsp;→ O(n²)</p>
+    <p>Untuk n = 5: T = 10 + 30 = <b>40</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2>5. Selection Sort</h2>
+    <p>Di setiap putaran i, cari posisi elemen terkecil (<code>min</code>) di sisa array, lalu tukar sekali dengan A[i].</p>
+    <pre>for (i = 0; i &lt; n - 1; i++)
+{   min = i;                     // 1x per i
+    for (j = i + 1; j &lt; n; j++)
+    {   if (A[j] &lt; A[min])       // 1x
+            min = j;             // 1x (worst case selalu)
+    }
+    t = A[i];                    // 1x per i  ┐
+    A[i] = A[min];               // 1x per i  │ swap = 3(n−1)
+    A[min] = t;                  // 1x per i  ┘
+}</pre>
+    <p>Loop luar berjalan n − 1 kali. Loop dalam berjalan <code>(n−1) + (n−2) + ... + 1 = n(n−1)/2</code> kali.</p>
+    <p class="formula">T(n) = (n−1) + 2·n(n−1)/2 + 3(n−1) = 2·n(n−1)/2 + 4(n−1) &nbsp;→ O(n²)</p>
+    <p class="muted">Di papan ditulis <code>T = 3(n−1) + 2·(n(n+1))/2</code>. Bentuknya sama: 3(n−1) untuk swap, ditambah 2× jumlah eksekusi loop dalam.
+      Bedanya ada pada batas loop (<code>j &lt;= n</code> memberi n(n+1)/2) dan apakah <code>min = i</code> ikut dihitung. Gunakan tab Analisis untuk melihat hitungan persis sesuai kode.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Insertion Sort</h2>
+    <p>Ambil A[i] sebagai <code>k</code>, geser elemen-elemen yang lebih besar ke kanan, lalu sisipkan k di tempat yang kosong.</p>
+    <pre>for (i = 1; i &lt; n; i++)
+{   k = A[i];                         // 1x ┐ 2x
+    j = i - 1;                        // 1x ┘
+    while ((j &gt;= 0) &amp;&amp; (A[j] &gt; k))   // 2 perbandingan = 2x per putaran
+    {   A[j+1] = A[j];                // 1x ┐ 2x per putaran
+        j = j - 1;                    // 1x ┘
+    }
+    A[j+1] = k;                       // 1x
+}</pre>
+    <p>Pada worst case (data urut terbalik), saat i = 1 while berputar 1x, saat i = 2 berputar 2x, dan seterusnya. Persis seperti tabel di papan:</p>
+    <table style="max-width:520px">
+      <tr><th>i</th><th>k, j</th><th>while</th><th>geser</th><th>A[j+1]=k</th><th>Jumlah</th></tr>
+      <tr><td>1</td><td>2</td><td>2</td><td>2</td><td>1</td><td>7</td></tr>
+      <tr><td>2</td><td>2</td><td>4</td><td>4</td><td>1</td><td>11</td></tr>
+      <tr><td>3</td><td>2</td><td>6</td><td>6</td><td>1</td><td>15</td></tr>
+      <tr><td>4</td><td>2</td><td>8</td><td>8</td><td>1</td><td>19</td></tr>
+    </table>
+    <p class="formula">T(n) = 2(n−1) + 2·n(n−1)/2 + 2·n(n−1)/2 + (n−1) = 3(n−1) + 4·n(n−1)/2 = 2n² + n − 3 &nbsp;→ O(n²)</p>
+    <p>Untuk n = 5: T = 12 + 40 = <b>52</b> (= 7 + 11 + 15 + 19).</p>
+  </div>
+
+  <div class="card">
+    <h2>7. Catatan tentang kode di papan</h2>
+    <p>Pada kode bubble/selection di papan, loop ditulis <code>i &lt;= n−1</code> dan <code>j &lt;= n</code>. Jika n = jumlah elemen (indeks 0..n−1),
+      maka <code>A[n]</code> berada <b>di luar array</b> dan loop dalam berjalan <code>n + (n−1) + ... + 1 = n(n+1)/2</code> kali.</p>
+    <p>Rumus di papan (<code>n(n−1)/2 + 3·n(n−1)/2</code>) cocok bila <b>n pada kode dianggap sebagai indeks terakhir</b>, atau dengan kata lain loop yang benar adalah
+      <code>i &lt; n−1</code> dan <code>j &lt; n</code>. Tab Analisis menampilkan <b>kedua interpretasi</b> tersebut. Tanyakan ke dosen konvensi mana yang dipakai saat UTS.</p>
+  </div>
+</section>
+
+<!-- ===================== ANALISIS ===================== -->
+<section class="tab" id="tab-analisis">
+  <div class="grid2">
+    <div class="card">
+      <h2>Kode</h2>
+      <label for="a-preset">Contoh kode</label>
+      <select id="a-preset"></select>
+      <label for="a-code">Tempel / ketik kode (gaya C, titik koma opsional)</label>
+      <div class="editor"><div class="gutter" id="a-gutter">1</div><textarea id="a-code" spellcheck="false"></textarea></div>
+      <label for="a-data">Contoh data (menentukan n untuk perhitungan angka)</label>
+      <input type="text" id="a-data" value="9 6 4 3 2">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="a-run">Analisis</button>
+        <button class="btn sec" id="a-to-sim">Simulasikan kode ini ▶</button>
+      </div>
+      <p class="muted">Yang didukung: <code>for</code>, <code>while</code>, <code>do-while</code>, <code>if/else</code>, assignment, <code>++/--</code>, <code>&amp;&amp; ||</code>, array 1 dimensi, <code>swap(a,b)</code>, serta fungsi <code>void sort(int A[], int n) {...}</code>.</p>
+    </div>
+    <div id="a-out"><div class="card muted">Pilih contoh atau tempel kode, lalu tekan <b>Analisis</b>.</div></div>
+  </div>
+</section>
+
+<!-- ===================== SIMULASI ===================== -->
+<section class="tab" id="tab-simulasi">
+  <div class="grid2">
+    <div class="card">
+      <h2>Pengaturan simulasi</h2>
+      <label for="s-preset">Contoh kode</label>
+      <select id="s-preset"></select>
+      <label for="s-code">Kode</label>
+      <div class="editor"><div class="gutter" id="s-gutter">1</div><textarea id="s-code" spellcheck="false" style="min-height:200px"></textarea></div>
+      <label for="s-data">Data array (pisahkan dengan spasi)</label>
+      <input type="text" id="s-data" value="9 6 4 3 2">
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="s-force"> Paksa kondisi data selalu benar (worst case teoretis)</label>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="s-load">Muat simulasi</button>
+        <button class="btn sec" id="s-worst">Susun data worst case</button>
+      </div>
+      <div id="s-msg"></div>
+    </div>
+    <div>
+      <div class="card" id="s-ctrl">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <button class="btn ghost" id="s-first" title="Awal">|◀</button>
+            <button class="btn ghost" id="s-prev" title="Mundur">◀</button>
+            <button class="btn" id="s-play">▶ Putar</button>
+            <button class="btn ghost" id="s-next" title="Maju">▶</button>
+            <button class="btn ghost" id="s-last" title="Akhir">▶|</button>
+          </div>
+          <div class="row"><span class="muted">Kecepatan</span><input type="range" id="s-speed" min="1" max="10" value="5"></div>
+        </div>
+        <div class="row" style="margin-top:8px;justify-content:space-between">
+          <span class="muted" id="s-pos">Langkah 0 / 0</span>
+          <span>T sejauh ini: <span class="bigT" id="s-T">0</span></span>
+        </div>
+        <input type="range" id="s-scrub" min="0" max="0" value="0" style="width:100%">
+        <div class="status" id="s-status">Tekan "Muat simulasi".</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Array</h3>
+        <div class="bars" id="s-bars"></div>
+        <div class="row muted" style="margin-top:6px;gap:14px">
+          <span><span class="badge" style="background:var(--read);color:#fff">dibaca</span></span>
+          <span><span class="badge" style="background:var(--write);color:#fff">ditulis</span></span>
+          <span><span class="badge bad">di luar array</span></span>
+        </div>
+        <h3>Variabel</h3>
+        <div class="vars" id="s-vars"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Kode &amp; jumlah eksekusi per baris</h3>
+        <div class="codeview" id="s-codeview"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Tabel per iterasi loop luar</h3>
+        <div class="scroll" id="s-iter"></div>
+        <h3>Grid eksekusi loop dalam</h3>
+        <div id="s-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LATIHAN ===================== -->
+<section class="tab" id="tab-latihan">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Latihan soal UTS</h2>
+      <div class="row">
+        <select id="l-type" style="width:auto">
+          <option value="">Algoritma acak</option>
+          <option value="bubble">Bubble Sort</option>
+          <option value="selection">Selection Sort</option>
+          <option value="insertion">Insertion Sort</option>
+        </select>
+        <button class="btn" id="l-new">🎲 Soal baru</button>
+      </div>
+    </div>
+    <p class="muted">Format rumus: <code>4n(n-1)/2 + 3(n-1)</code>, <code>2n^2 + n - 3</code>, <code>n(n+1)/2</code>, <code>3(n-1)</code>. Isi <code>0</code> atau kosongkan untuk baris yang tidak dihitung. Aturan hitung mengikuti mode di kanan atas.</p>
+  </div>
+  <div id="l-area"></div>
+</section>
+
+</main>
+<script src="js/lexer.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/interpreter.js"></script>
+<script src="js/polyfit.js"></script>
+<script src="js/detector.js"></script>
+<script src="js/analyzer.js"></script>
+<script src="js/expr-check.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/simulator.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
